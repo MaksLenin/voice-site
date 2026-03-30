@@ -3,42 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <title>Ақылды дыбыстық көмекші</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #1c1c1c, #3a3a3a);
     color: white;
-    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding-top: 40px;
 }
 
 .container {
-    margin-top: 40px;
+    width: 90%;
+    max-width: 800px;
+    background: #222;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
 }
 
 h1 {
     font-size: 42px;
+    text-align: center;
     margin-bottom: 10px;
 }
 
 p {
     font-size: 18px;
     opacity: 0.8;
+    text-align: center;
 }
 
 textarea {
-    width: 80%;
-    height: 130px;
+    width: 100%;
+    height: 150px;
     font-size: 20px;
     border-radius: 12px;
     padding: 15px;
     border: none;
     outline: none;
+    resize: none;
+    margin-top: 20px;
+    background: #333;
+    color: #fff;
 }
 
 .buttons {
     margin-top: 20px;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
 }
 
 button {
@@ -49,6 +68,9 @@ button {
     border-radius: 12px;
     cursor: pointer;
     transition: 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 button:hover {
@@ -59,19 +81,28 @@ button:hover {
 .voice { background: #2979ff; }
 .clear { background: #ff1744; }
 
+.last-speech {
+    margin-top: 25px;
+    background: #333;
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 16px;
+    min-height: 50px;
+    opacity: 0.9;
+}
+
 .footer {
-    margin-top: 40px;
+    margin-top: 30px;
     font-size: 14px;
+    text-align: center;
     opacity: 0.6;
 }
 </style>
-
 </head>
 
 <body>
 
 <div class="container">
-
 <h1>🔊 Ақылды дыбыстық көмекші</h1>
 <p>Көру қабілеті төмен адамдарға арналған</p>
 
@@ -83,31 +114,43 @@ button:hover {
     <button class="clear" onclick="clearText()">❌ Тазалау</button>
 </div>
 
-<div class="footer">
-    Жоба: Text-to-Speech жүйесі
-</div>
+<div class="last-speech" id="lastSpeech">Соңғы оқылған мәтін осында көрсетіледі...</div>
 
+<div class="footer">
+    Жоба: Text-to-Speech жүйесі | Продвинутый UI
+</div>
 </div>
 
 <script>
+let typingTimer;
+let doneTypingInterval = 1000; // 1 секунд күту автоматты сөйлеуге
+let lastSpeechDiv = document.getElementById("lastSpeech");
 
-// Сайт ашылғанда сөйлейді
-window.onload = function() {
-    speak("Сәлем! Бұл сайт мәтінді дыбысқа айналдырады.");
-};
-
-// Сөйлеу функциясы
-function speak(text) {
+function speak(text){
+    if(text.trim() === "") return;
     let speech = new SpeechSynthesisUtterance(text);
     speech.lang = "kk-KZ";
     speech.rate = 0.9;
     speechSynthesis.speak(speech);
+    lastSpeechDiv.textContent = text; // соңғы мәтінді панельге шығару
 }
+
+// Автоматты сөйлеу — мәтін енгізген сайын
+let textarea = document.getElementById("text");
+textarea.addEventListener("input", function(){
+    clearTimeout(typingTimer);
+    let text = this.value;
+    if(text.length > 0){
+        typingTimer = setTimeout(function(){
+            speak(text);
+        }, doneTypingInterval);
+    }
+});
 
 // Батырма арқылы оқу
 function speakText() {
     let text = document.getElementById("text").value;
-    if(text === "") {
+    if(text === ""){
         speak("Алдымен мәтін енгізіңіз");
     } else {
         speak(text);
@@ -135,9 +178,9 @@ function startRecognition() {
 // Тазалау
 function clearText() {
     document.getElementById("text").value = "";
+    lastSpeechDiv.textContent = "Соңғы оқылған мәтін осында көрсетіледі...";
     speak("Мәтін өшірілді");
 }
-
 </script>
 
 </body>
